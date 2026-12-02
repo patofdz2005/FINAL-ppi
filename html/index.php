@@ -1,4 +1,22 @@
-<?php $titulo = 'Inicio'; include 'cabecera.php'; ?>
+<?php
+include 'conexion.php';
+
+$sql = "SELECT p.id_producto, p.nombre, p.descripcion, p.precio, p.cantidad_almacen, p.fabricante, p.origen,
+        (SELECT ruta_foto FROM fotos_producto WHERE id_producto = p.id_producto LIMIT 1) AS ruta_foto
+        FROM productos p
+        ORDER BY RAND(TO_DAYS(NOW()))
+        LIMIT 6;";
+$resultado = mysqli_query($con, $sql);
+
+$productos = [];
+while ($row = mysqli_fetch_array($resultado)) {
+    $productos[] = $row;
+}
+mysqli_close($con);
+
+$titulo = 'Inicio';
+include 'cabecera.php';
+?>
 
 <!-- Producto destacado -->
 <div class="caja mb-3">
@@ -13,55 +31,11 @@
 <!-- Cuadrícula de productos -->
 <h2 class="text-center">TIENDA</h2>
 <div class="row g-3">
+  <?php foreach ($productos as $row) { include 'tarjeta.php'; } ?>
+</div>
 
-  <div class="col-6 col-md-4">
-    <div class="caja text-center p-2 h-100">
-      <div class="foto-falsa">PLACEHOLDER</div>
-      <a href="catalogo.php"><strong>Pez payaso $120</strong></a>
-      <p class="small mb-0">Como el de buscando Nemo jaja :)</p>
-    </div>
-  </div>
-
-  <div class="col-6 col-md-4">
-    <div class="caja text-center p-2 h-100">
-      <div class="foto-falsa">PLACEHOLDER</div>
-      <a href="catalogo.php"><strong>Pez Angel $350</strong></a>
-      <p class="small mb-0">Amén</p>
-    </div>
-  </div>
-
-  <div class="col-6 col-md-4">
-    <div class="caja text-center p-2 h-100">
-      <div class="foto-falsa">PLACEHOLDER</div>
-      <a href="catalogo.php"><strong>Pez Lubina $300</strong></a>
-      <p class="small mb-0">Es bajista</p>
-    </div>
-  </div>
-
-  <div class="col-6 col-md-4">
-    <div class="caja text-center p-2 h-100">
-      <div class="foto-falsa">PLACEHOLDER</div>
-      <a href="catalogo.php"><strong>Cowboy hat $80</strong></a>
-      <p class="small mb-0">Para tu pez mas guapo</p>
-    </div>
-  </div>
-
-  <div class="col-6 col-md-4">
-    <div class="caja text-center p-2 h-100">
-      <div class="foto-falsa">PLACEHOLDER</div>
-      <a href="catalogo.php"><strong>Trucha arcoíris $95</strong></a>
-      <p class="small mb-0">Es gay</p>
-    </div>
-  </div>
-
-  <div class="col-6 col-md-4">
-    <div class="caja text-center p-2 h-100">
-      <div class="foto-falsa">PLACEHOLDER</div>
-      <a href="catalogo.php"><strong>Pez misterioso $999</strong></a>
-      <p class="small mb-0">No tenemos ni idea de que es est<br>(1 en existencia)</p>
-    </div>
-  </div>
-
+<div class="text-center mt-3">
+  <a href="catalogo.php" class="btn btn-primary">Ver todo el catálogo</a>
 </div>
 
 <?php include 'pie.php'; ?>

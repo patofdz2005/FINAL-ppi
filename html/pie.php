@@ -3,11 +3,31 @@
     <!-- COLUMNA DERECHA -->
     <aside class="col-12 col-lg-2">
       <div class="caja">
-        <h6 class="caja-titulo">Pez del mes</h6>
+            <?php
+      include 'conexion.php';
+      $sql = "SELECT p.nombre, p.precio,
+              (SELECT ruta_foto FROM fotos_producto WHERE id_producto = p.id_producto LIMIT 1) AS ruta_foto
+              FROM productos p
+              WHERE p.id_categoria = (SELECT id_categoria FROM categorias WHERE nombre = 'Pez')
+              ORDER BY RAND()
+              LIMIT 1;";
+      $resultado = mysqli_query($con, $sql);
+      $pez = mysqli_fetch_array($resultado);
+      mysqli_close($con);
+      ?>
+      <div class="caja">
+        <h6 class="caja-titulo">Pez del momento</h6>
         <div class="p-2 text-center">
-          <div class="foto-falsa">🐡</div>
-          <small>Pez globo<br>(tócalo)</small>
+          <?php if ($pez) { ?>
+            <?php if (!empty($pez["ruta_foto"])) { ?>
+              <img class = "foto-mes d-block mx-auto" src="<?= htmlspecialchars($pez["ruta_foto"]) ?>" alt="<?= htmlspecialchars($pez["nombre"]) ?>">
+            <?php } ?>
+            <small><strong><?= htmlspecialchars($pez["nombre"]) ?></strong><br>$<?= number_format($pez["precio"], 0) ?></small>
+          <?php } else { ?>
+            <small>No hay peces por ahora</small>
+          <?php } ?>
         </div>
+      </div> 
       </div>
 
       <div class="caja mt-3">

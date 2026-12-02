@@ -2,6 +2,20 @@
 if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
+
+$carrito_cantidades = [];
+$carrito_total_items = 0;
+
+if (isset($_SESSION["id_usuario"])) {
+    include 'conexion.php';
+    $cart_id = (int) $_SESSION["id_usuario"];
+    $cart_res = mysqli_query($con, "SELECT id_producto, cantidad FROM carrito WHERE id_usuario = $cart_id;");
+    while ($cart_fila = mysqli_fetch_array($cart_res)) {
+        $carrito_cantidades[$cart_fila["id_producto"]] = $cart_fila["cantidad"];
+        $carrito_total_items += $cart_fila["cantidad"];
+    }
+    mysqli_close($con);
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -37,7 +51,11 @@ if (session_status() == PHP_SESSION_NONE) {
           <a class="list-group-item list-group-item-action" href="index.php">🐟︎ Inicio</a>
           <a class="list-group-item list-group-item-action" href="catalogo.php">🐟︎ Catálogo</a>
           <a class="list-group-item list-group-item-action" href="acuario.php">🐟︎ Acuario</a>
-          <a class="list-group-item list-group-item-action" href="carrito.php">🐟︎ Carrito</a>
+          <a class="list-group-item list-group-item-action" href="carrito.php">🐟︎ Carrito
+            <?php if ($carrito_total_items > 0) { ?>
+              <span class="badge rounded-pill bg-danger"><?= $carrito_total_items ?></span>
+            <?php } ?>
+          </a>
           <a class="list-group-item list-group-item-action" href="historial.php">🐟︎ Mis compras</a>
         </div>
       </div>
@@ -46,7 +64,7 @@ if (session_status() == PHP_SESSION_NONE) {
         <h6 class="caja-titulo">Cuenta</h6>
         <div class="list-group list-group-flush">
           <?php if (isset($_SESSION["id_usuario"])) { ?>
-            <span class="list-group-item">👤 Hola, <?= htmlspecialchars($_SESSION["nombre"]) ?></span>
+            <span class="list-group-item">👤 <?= htmlspecialchars($_SESSION["nombre"]) ?></span>
             <a class="list-group-item list-group-item-action" href="logout.php">🔑 Cerrar sesión</a>
           <?php } else { ?>
             <a class="list-group-item list-group-item-action" href="login.php">👤 Iniciar Sesión</a>
