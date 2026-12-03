@@ -1,3 +1,45 @@
+body{
+  background-image: url('img/bg.png');
+}
+.center {
+ background-image: url('img/N031.JPG'); 
+ border: 8px ridge #855f3c;
+  padding: 16px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+}
+
+img.center {
+  opacity: 0.5;
+}
+
+.logo-principal {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  z-index: 10; 
+}
+
+.titulo-sitio {
+  font-family: Impact, 'Arial Black', sans-serif;
+  font-weight: 900;
+  font-size: 75px; 
+  color: #ffcc00;
+  margin: 0;
+  line-height: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.pez-titulo {
+  width: 175px; 
+  height: auto;
+  margin-left: -25px;       
+  position: relative;
+  top: 22px;                
+  z-index: 2;               
+  pointer-events: none;     
+}
+
 img.hatfav {
     width: 150px;
     height: auto;
@@ -18,9 +60,9 @@ img.hatfav {
 }
 
 .descripcion {
-  font-size: 0.75rem;
+  font-size: 0.80rem;
   font-style: italic;
-  color: #46302e;
+  color: #110d0d;
   margin-bottom: 0.5rem;
 }
 
@@ -72,5 +114,84 @@ img.hatfav {
   cursor: grabbing;
 }
 
-.gorro-png  { width: 35%; margin-top: 0; }
+.gorro-png  { width: 45%; margin-top: 0; }
 .gorro-webp { width: 45%; margin-top: 0; }
+
+.what:hover {
+  text-decoration: none;
+}
+
+.what{
+  text-decoration: none;
+  color: black;
+}
+
+.wiggle span {
+  position: relative;
+  transition: .5s top;
+}
+
+.banner {
+  color: white;
+}
+
+.flip  {
+  transform: scaleX(-1);
+}
+
+.pie {
+  color: white;
+}
+
+.fondo-marino {
+  width: 100%;
+  min-height: 170px;
+  margin-top: 30px;
+  background-image: url('img/13.gif');
+  background-repeat: repeat-x;
+  background-position: bottom center;
+  pointer-events: none;
+}
+
+.gif-arrecife {
+  max-height: 165px;
+  width: auto;
+  display: block;
+}
+
+.pez-nadador {
+  position: fixed;
+  left: 0;
+  width: 100px;
+  z-index: -1;
+  pointer-events: none;
+}
+
+@keyframes nadar-izq {
+  from { transform: translateX(100vw); }
+  to   { transform: translateX(-150px); }
+}
+
+@keyframes nadar-der {
+  from { transform: translateX(-150px) scaleX(-1); }
+  to   { transform: translateX(100vw) scaleX(-1); }
+}
+
+.menulist {
+  background-image: url('img/N013.JPG');
+  display:inline-block; /* this allows us to add margin to each item 
+                           so there's space for it to rotate */
+}
+
+.menulist:hover {
+  transform:rotate(10deg);
+}
+
+.foto-producto {
+  width: 100%;
+  height: 140px;
+  object-fit: contain;
+  border: 2px inset #855f3c;
+  margin-bottom: 6px;
+  filter: drop-shadow(2px 4px 1px rgba(0, 0, 0, 0.35));
+}

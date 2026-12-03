@@ -2,17 +2,17 @@
 <div class="col-6 col-md-4" id="prod-<?= $row["id_producto"] ?>">
   <div class="caja text-center p-2 h-100 position-relative">
 
-    <!-- boton de carrito -->
-    <form action="carrito_accion.php" method="post" class="position-absolute top-0 start-0 m-2">
+ <!-- boton de carrito -->
+    <form action="carrito_accion.php" method="post" class="position-absolute top-0 start-0 m-2 z-2">
       <input type="hidden" name="accion" value="agregar">
       <input type="hidden" name="id_producto" value="<?= $row["id_producto"] ?>">
-      <button type="submit" class="btn btn-sm btn-outline-primary" <?= $en_carrito >= $row["cantidad_almacen"] ? "disabled" : "" ?>>🎣</button>
+      <button type="submit" class="btn btn-sm btn-light" <?= $en_carrito >= $row["cantidad_almacen"] ? "disabled" : "" ?>>🎣</button>
     </form>
 
     <!-- contador -->
     <?php if ($en_carrito > 0) { ?>
-      <span class="badge rounded-pill bg-danger position-absolute top-0 end-0 m-2 fs-6"><?= $en_carrito ?></span>
-    <?php } ?>
+      <span class="badge rounded-pill bg-danger position-absolute top-0 end-0 m-2 fs-6 z-2"><?= $en_carrito ?></span>
+    <?php } ?> 
 
 
     <?php if (!empty($row["ruta_foto"])) { ?>

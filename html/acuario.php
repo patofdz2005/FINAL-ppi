@@ -79,9 +79,9 @@ include 'cabecera.php';
       <h6 class="caja-titulo">Vista</h6>
       <div class="p-2 text-center">
 
-       <?php if ($vista_pez) { ?>
+      <?php if ($vista_pez) { ?>
           <div class="escenario" id="escenario">
-            <img src="<?= htmlspecialchars($vista_pez["ruta_foto"]) ?>" alt="" class="pez" draggable="false">
+            <img src="<?= htmlspecialchars($vista_pez["ruta_foto"]) ?>" alt="" class="pez" id="img-pez" draggable="false">
             <?php if ($vista_gorro) { ?>
               <img src="<?= htmlspecialchars($vista_gorro["ruta_foto"]) ?>" alt=""
                    id="gorro-arrastrable"
@@ -89,7 +89,7 @@ include 'cabecera.php';
                    style="left: <?= (int)$vista_pez["pos_x"] ?>%; top: <?= (int)$vista_pez["pos_y"] ?>%;"
                    class="gorro gorro-<?= strtolower(pathinfo($vista_gorro["ruta_foto"], PATHINFO_EXTENSION)) ?>">
             <?php } ?>
-          </div>
+          </div> 
 
           <?php if ($vista_gorro) { ?>
             <div id="estado-pos" class="small text-muted mt-1">Arrastra el sombrero para acomodarlo</div>
@@ -108,25 +108,42 @@ include 'cabecera.php';
           <div class="vista-grande d-flex align-items-center justify-content-center">Elige un pez y un sombrero</div>
         <?php } ?>
 
-        <?php if ($sel_pez && $sel_sombrero && $peces[$sel_pez]["id_sombrero"] != $sel_sombrero) { ?>
+       <?php if ($sel_pez && $sel_sombrero && $peces[$sel_pez]["id_sombrero"] != $sel_sombrero) { ?>
           <form action="acuario_accion.php" method="post" class="mt-2">
             <input type="hidden" name="accion" value="equipar">
             <input type="hidden" name="id_pez" value="<?= $sel_pez ?>">
             <input type="hidden" name="id_sombrero" value="<?= $sel_sombrero ?>">
+            <input type="hidden" name="pos_x" id="input-pos-x" value="<?= (int)$vista_pez["pos_x"] ?>">
+            <input type="hidden" name="pos_y" id="input-pos-y" value="<?= (int)$vista_pez["pos_y"] ?>">
             <button type="submit" class="btn btn-primary">Equipar sombrero</button>
           </form>
-        <?php } ?>
+        <?php } ?> 
 
         <?php if ($sel_pez && $peces[$sel_pez]["id_sombrero"]) { ?>
           <p class="small mt-2 mb-1">Este pez trae puesto: <strong><?= htmlspecialchars($sombreros[$peces[$sel_pez]["id_sombrero"]]["nombre"]) ?></strong></p>
           <form action="acuario_accion.php" method="post">
-            <input type="hidden" name="pos_x" id="input-pos-x" value="<?= (int)$vista_pez["pos_x"] ?>">
-            <input type="hidden" name="pos_y" id="input-pos-y" value="<?= (int)$vista_pez["pos_y"] ?>">
             <input type="hidden" name="accion" value="quitar">
             <input type="hidden" name="id_pez" value="<?= $sel_pez ?>">
             <button type="submit" class="btn btn-sm btn-outline-danger">Quitar sombrero</button>
           </form>
         <?php } ?>
+
+        <?php
+          $texto_pez = $vista_pez["nombre"] . ($vista_gorro ? " con " . $vista_gorro["nombre"] : "");
+          $asunto = rawurlencode("¡COMPRÉ UN PEZ VIVO POR EL INTERNET Y LE PUSE SOMBREROS!");
+          $cuerpo = rawurlencode(
+              "HOLA COMO ESTAS\n\n" .
+              "HE COMPRADO UN [" . $texto_pez . "] Y LO VESTÍ EN FISH SHOP.\n" .
+              "(Te adjunto la foto en este correo) ES LO MEJOR QUE ME HA PASADO EN LA VIDA\n\n" .
+              "VISITA SU PAGINA O DEJAREMOS DE SER AMIGOS"
+          );
+          ?>
+          <hr class="my-2">
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <button type="button" id="btn-descargar" class="btn btn-sm btn-primary">¡Descargalo!</button>
+            <a href="mailto:?subject=<?= $asunto ?>&amp;body=<?= $cuerpo ?>" >¡Mándaselo a todos tus amigos por e-mail!</a>
+          </div>
+          <div class="small text-muted mt-1">Descarga la imagen y adjúntala en tu correo</div>
 
       </div>
     </div>
@@ -146,7 +163,7 @@ include 'cabecera.php';
           <a href="acuario.php?pez=<?= $id ?>&amp;sombrero=<?= $sel_sombrero ?>" class="position-relative d-inline-block" title="<?= htmlspecialchars($pez["nombre"]) ?>">
             <img src="<?= htmlspecialchars($pez["ruta_foto"]) ?>" alt="<?= htmlspecialchars($pez["nombre"]) ?>" class="icono-inv <?= $id == $sel_pez ? 'sel' : '' ?>">
             <?php if ($pez["id_sombrero"]) { ?>
-              <span class="position-absolute bottom-0 end-0">🤠</span>
+              <span class="position-absolute bottom-0 end-0">🧢</span>
             <?php } ?>
           </a>
         <?php } ?>
@@ -171,65 +188,116 @@ include 'cabecera.php';
       </div>
     </div>
 
-    <p class="small mt-2 mb-0">🤠 = el pez trae sombrero · 🐟 = el sombrero está en uso</p>
+    <p class="small mt-2 mb-0">🧢 = con sombrero · 🐟 = con pez</p>
   </div>
 
 </div>
 
 <?php } ?>
 
-<?php if ($vista_pez && $vista_gorro) { ?>
+<?php if ($vista_pez) { ?>
 <script>
 (function () {
   const escenario = document.getElementById('escenario');
+  const imgPez = document.getElementById('img-pez');
   const gorro = document.getElementById('gorro-arrastrable');
-  const inputX = document.getElementById('input-pos-x');
-  const inputY = document.getElementById('input-pos-y');
-  const estado = document.getElementById('estado-pos');
+  const btnDescargar = document.getElementById('btn-descargar');
 
-  const idPez = <?= (int)$sel_pez ?>;
-  const yaEquipado = <?= ($peces[$sel_pez]["id_sombrero"] == $id_gorro) ? 'true' : 'false' ?>;
+  // --- 1. Lógica de arrastrar el sombrero ---
+  if (gorro) {
+    const inputX = document.getElementById('input-pos-x');
+    const inputY = document.getElementById('input-pos-y');
+    const estado = document.getElementById('estado-pos');
 
-  let arrastrando = false;
-  let posX = <?= (int)$vista_pez["pos_x"] ?>;
-  let posY = <?= (int)$vista_pez["pos_y"] ?>;
+    const idPez = <?= (int)$sel_pez ?>;
+    const yaEquipado = <?= ($vista_gorro && $peces[$sel_pez]["id_sombrero"] == $id_gorro) ? 'true' : 'false' ?>;
 
-  gorro.addEventListener('pointerdown', (e) => {
-    arrastrando = true;
-    gorro.setPointerCapture(e.pointerId);
-  });
+    let arrastrando = false;
+    let posX = <?= (int)$vista_pez["pos_x"] ?>;
+    let posY = <?= (int)$vista_pez["pos_y"] ?>;
 
-  gorro.addEventListener('pointermove', (e) => {
-    if (!arrastrando) return;
-    const rect = escenario.getBoundingClientRect();
-    posX = Math.round(Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)));
-    posY = Math.round(Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100)));
+    gorro.addEventListener('pointerdown', (e) => {
+      arrastrando = true;
+      gorro.setPointerCapture(e.pointerId);
+    });
 
-    gorro.style.left = posX + '%';
-    gorro.style.top = posY + '%';
-    if (inputX) inputX.value = posX;
-    if (inputY) inputY.value = posY;
-  });
+    gorro.addEventListener('pointermove', (e) => {
+      if (!arrastrando) return;
+      const rect = escenario.getBoundingClientRect();
+      posX = Math.round(Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)));
+      posY = Math.round(Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100)));
 
-  gorro.addEventListener('pointerup', () => {
-    if (!arrastrando) return;
-    arrastrando = false;
+      gorro.style.left = posX + '%';
+      gorro.style.top = posY + '%';
+      if (inputX) inputX.value = posX;
+      if (inputY) inputY.value = posY;
+    });
 
-    // Si este sombrero ya está equipado en el pez, guarda automáticamente en segundo plano
-    if (yaEquipado) {
-      if (estado) estado.textContent = 'Guardando...';
-      const datos = new FormData();
-      datos.append('accion', 'mover');
-      datos.append('id_pez', idPez);
-      datos.append('pos_x', posX);
-      datos.append('pos_y', posY);
+    gorro.addEventListener('pointerup', () => {
+      if (!arrastrando) return;
+      arrastrando = false;
 
-      fetch('acuario_accion.php', { method: 'POST', body: datos })
-        .then(() => { if (estado) estado.textContent = '¡Posición guardada!'; });
-    } else {
-      if (estado) estado.textContent = 'Dale a "Equipar sombrero" para guardar';
-    }
-  });
+      if (yaEquipado) {
+        if (estado) estado.textContent = 'Guardando...';
+        const datos = new FormData();
+        datos.append('accion', 'mover');
+        datos.append('id_pez', idPez);
+        datos.append('pos_x', posX);
+        datos.append('pos_y', posY);
+
+        fetch('acuario_accion.php', { method: 'POST', body: datos })
+          .then(() => { if (estado) estado.textContent = '¡Posición guardada!'; });
+      } else {
+        if (estado) estado.textContent = 'Dale a "Equipar sombrero" para guardar';
+      }
+    });
+  }
+
+  // --- 2. Lógica para fusionar y descargar como PNG ---
+  if (btnDescargar) {
+    btnDescargar.addEventListener('click', () => {
+      const canvas = document.createElement('canvas');
+      const ancho = 512;
+      const alto = Math.round(ancho * (imgPez.naturalHeight / imgPez.naturalWidth)) || 512;
+      canvas.width = ancho;
+      canvas.height = alto;
+
+      const ctx = canvas.getContext('2d');
+
+      // Fondo azul del acuario
+      ctx.fillStyle = '#e8f7ff';
+      ctx.fillRect(0, 0, ancho, alto);
+
+      // Dibujar el pez
+      ctx.drawImage(imgPez, 0, 0, ancho, alto);
+
+      // Dibujar el sombrero si trae uno puesto
+      if (gorro) {
+        const posX = parseFloat(gorro.style.left) || 45;
+        const posY = parseFloat(gorro.style.top) || 25;
+        const proporcion = gorro.offsetWidth / escenario.clientWidth;
+
+        const anchoGorro = ancho * proporcion;
+        const altoGorro = anchoGorro * (gorro.naturalHeight / gorro.naturalWidth);
+        const centroX = (posX / 100) * ancho;
+        const centroY = (posY / 100) * alto;
+
+        ctx.drawImage(
+          gorro,
+          centroX - anchoGorro / 2,
+          centroY - altoGorro / 2,
+          anchoGorro,
+          altoGorro
+        );
+      }
+
+      // Crear un enlace temporal y disparar la descarga
+      const enlace = document.createElement('a');
+      enlace.download = 'mi-pez.png';
+      enlace.href = canvas.toDataURL('image/png');
+      enlace.click();
+    });
+  }
 })();
 </script>
 <?php } ?>

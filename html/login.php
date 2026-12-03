@@ -15,6 +15,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if ($row && password_verify($contrasena, $row["contrasena"])) {
         $_SESSION["id_usuario"] = $row["id_usuario"];
         $_SESSION["nombre"] = $row["nombre"];
+        $_SESSION["es_admin"] = $row["es_admin"];
         mysqli_close($con);
         header("Location: index.php");
         exit();

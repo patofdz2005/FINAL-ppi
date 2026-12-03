@@ -20,9 +20,9 @@ include 'cabecera.php';
 
 <!-- Producto destacado -->
 <div class="caja mb-3">
-  <h6 class="caja-titulo">Producto destacado</h6>
+  <h4 class="caja-titulo text-center">Producto destacado</h4>
   <div class="p-3 text-center">
-    <div class="foto"> <img class="hatfav" src="img/Ranger_brown_hat.png" alt="rangerhat"> </div>
+    <div class="foto"> <img class="hatfav" src="img_sombreros/Ranger_brown_hat.png" alt="rangerhat"> </div>
     <a href="catalogo.php"><strong>Ranger Hat</strong></a>
     <p class="mb-0 small">Para peces que no se quedan quietos.<br>(Talla única)</p>
   </div>
